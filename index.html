@@ -67,6 +67,8 @@ body{margin:0;min-height:100vh;color:var(--color-fg);line-height:1.45;-webkit-te
 .rd-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--cds-gap-md);min-height:60px}
 .rd-fact-label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .rd-fact-value{font-size:var(--cds-font-size-heading);font-variant-numeric:tabular-nums}
+.rd-zcap{flex:1 0 100%;font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium)}
+.rd-zcap span{font-weight:400;color:var(--color-fg-muted)}
 .rd-zlist{display:grid;grid-template-columns:auto auto auto auto;gap:4px var(--cds-gap-md);align-items:center;font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
 .rd-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);margin:0 0 var(--cds-gap-md) 0}
 .rd-tablewrap{overflow-x:auto}
@@ -182,8 +184,8 @@ body{margin:0;min-height:100vh;color:var(--color-fg);line-height:1.45;-webkit-te
 
     <section class='rd-card' id='weekly'>
       <h2 class='rd-h2'>Distance by week</h2>
-      <p class='rd-note'>One bar per week, Monday to Sunday, stacked by session type. Tap a bar for the figures.</p>
-      <div class='rd-chart' data-draw='week-bars' data-kind='type' data-source='weeks'>—</div>
+      <p class='rd-note'>One bar per week, Monday to Sunday. Each block is one run, coloured by session type. Point at or tap a bar for each run and the week's total.</p>
+      <div class='rd-chart' data-draw='week-bars' data-kind='type' data-source='weeks allruns'>—</div>
     </section>
 
     <section class='rd-card' id='efficiency'>
@@ -531,8 +533,12 @@ dash.draw('pb-body', (el) => {
 dash.draw('week-bars', (el) => {
   const weeks = rowsOf('weeks');
   if (!weeks || !weeks.length) return placeholder(el, ['weeks']);
-  el.replaceChildren();
   const zones = el.dataset.kind === 'zones';
+  const sessions = zones ? [] : rowsOf('allruns');
+  if (!sessions) return placeholder(el, ['allruns']);
+  el.replaceChildren();
+  const runsIn = (w) => sessions.filter((r) => r.week === w.week && r.dist_km);
+  const runDist = (r) => (mi() ? r.dist_km / KM_PER_MI : r.dist_km);
   const keys = zones ? ['z1_s', 'z2_s', 'z3_s', 'z4_s', 'z5_s'] : mi() ? ['outdoor_mi', 'treadmill_mi', 'buildup_mi'] : ['outdoor_km', 'treadmill_km', 'buildup_km'];
   const names = zones ? ZN : TYPES;
   const cols = zones ? ZC : TYPES.map((t) => TYPE_COLOR[t]);
@@ -542,7 +548,7 @@ dash.draw('week-bars', (el) => {
   legend(el, names.map((n, i) => ({name: n, color: cols[i]})));
   const W = Math.max(280, el.clientWidth || 600), H = 210;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
-    .attr('aria-label', zones ? 'Stacked bars of minutes in each heart-rate zone, one bar per week' : 'Stacked bars of distance by session type, one bar per week');
+    .attr('aria-label', zones ? 'Stacked bars of minutes in each heart-rate zone, one bar per week' : 'Bars of distance, one bar per week, with one block for each run');
   const total = (w) => d3.sum(keys, (k) => val(w, k));
   const y = d3.scaleLinear().domain([0, d3.max(weeks, total) || 1]).nice();
   const ticks = y.ticks(4);
@@ -557,6 +563,15 @@ dash.draw('week-bars', (el) => {
   const bars = svg.append('g');
   weeks.forEach((w) => {
     let base = 0;
+    if (!zones) {
+      // One block per run, oldest at the bottom, with a small gap between blocks.
+      runsIn(w).forEach((r) => {
+        const v = runDist(r), h = y(base) - y(base + v);
+        bars.append('rect').attr('x', x(w.week)).attr('width', x.bandwidth()).attr('y', y(base + v)).attr('height', Math.max(1, h - 2.5)).attr('rx', 2).style('fill', TYPE_COLOR[r.type]);
+        base += v;
+      });
+      return;
+    }
     keys.forEach((k, i) => {
       const v = val(w, k);
       if (!v) return;
@@ -570,7 +585,8 @@ dash.draw('week-bars', (el) => {
     .attr('x', (w) => x(w.week) - x.step() * 0.11).attr('width', x.step()).attr('y', mt).attr('height', H - mt - mb)
     .style('fill', 'transparent').style('touch-action', 'pan-y')
     .on('pointerenter pointerdown', (ev, w) => {
-      const lines = keys.map((k, i) => ({color: cols[i], text: names[i] + ': ' + fmt(val(w, k)), v: val(w, k)})).filter((l) => l.v);
+      const lines = zones ? keys.map((k, i) => ({color: cols[i], text: names[i] + ': ' + fmt(val(w, k)), v: val(w, k)})).filter((l) => l.v)
+        : runsIn(w).slice().reverse().map((r) => ({color: TYPE_COLOR[r.type], text: dayLabel(r.date) + ': ' + distOf(r).toFixed(2) + U() + ', ' + r.type}));
       lines.push({text: 'Total: ' + fmt(total(w)) + ' in ' + w.sessions + (w.sessions === 1 ? ' session' : ' sessions')});
       tip.show('Week of ' + dayLabel(w.week), lines, (x(w.week) + x.bandwidth() / 2) * scale(), svg.node().offsetTop + 4);
     })
@@ -750,7 +766,11 @@ dash.draw('run-zones', (el) => {
   el.replaceChildren();
   const r = chosen(all);
   const z = [r.z1_s, r.z2_s, r.z3_s, r.z4_s, r.z5_s], total = d3.sum(z);
-  if (!total) { el.textContent = 'No zone times recorded for this session'; return; }
+  const cap = document.createElement('div'); cap.className = 'rd-zcap';
+  cap.textContent = fullLabel(r.date) + ' · ' + r.type + ' · ' + distOf(r).toFixed(2) + U();
+  const tag = document.createElement('span'); tag.textContent = r.date === all[all.length - 1].date ? ' (most recent run)' : '';
+  cap.appendChild(tag); el.appendChild(cap);
+  if (!total) { const none = document.createElement('div'); none.textContent = 'No zone times recorded for this session'; el.appendChild(none); return; }
   const S = 170, R = 80;
   const svg = d3.select(el).append('svg').attr('width', S).attr('height', S).attr('viewBox', '0 0 ' + S + ' ' + S).attr('role', 'img').attr('aria-label', 'Donut chart of time in each heart-rate zone for the chosen session');
   const g = svg.append('g').attr('transform', 'translate(' + S / 2 + ',' + S / 2 + ')');
