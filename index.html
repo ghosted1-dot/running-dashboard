@@ -5,22 +5,29 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Running Dashboard</title>
 <meta name="description" content="Running log: sessions, pace, heart rate and weekly distance from Apple Watch workouts.">
-<meta name="color-scheme" content="light dark">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#070b18">
 <style>
-:root{--color-fg:#1a1a18;--color-fg-muted:#62615c;--color-bg:#faf9f5;--color-panel:#ffffff;--color-border-line:#e3e1d8;--cds-text-secondary:#62615c;--cds-chart-grid:#e9e7df;--cds-chart-axis:#9c9a92;--cds-surface-popover:#ffffff;--cds-border:#d6d3c8;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.14);
---font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:Georgia,"Times New Roman",serif;
---cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:16px;--cds-font-size-title:28px;--cds-font-weight-medium:600;
---cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;--cds-gap-xl:24px;--cds-pad-lg:16px;--cds-radius:8px}
-@media (prefers-color-scheme:dark){:root{--color-fg:#f2f1ec;--color-fg-muted:#a9a79f;--color-bg:#1c1c1a;--color-panel:#262624;--color-border-line:#3a3a36;--cds-text-secondary:#a9a79f;--cds-chart-grid:#33332f;--cds-chart-axis:#6f6e68;--cds-surface-popover:#30302d;--cds-border:#4a4a45;--cds-shadow-popover:0 4px 14px rgba(0,0,0,.5)}}
-html{background:var(--color-bg)}
-body{margin:0;background:var(--color-bg);color:var(--color-fg);line-height:1.45;-webkit-text-size-adjust:100%}
-#dash-root{max-width:1040px;margin:0 auto;padding:20px 16px 40px;box-sizing:border-box}
+:root{--color-fg:#eef2ff;--color-fg-muted:#9eabcf;--color-bg:#070b18;--color-panel:#121a33;--color-border-line:#263156;--cds-text-secondary:#9eabcf;--cds-chart-grid:#222c4d;--cds-chart-axis:#5b6890;--cds-surface-popover:#1a2446;--cds-border:#34406b;--cds-shadow-popover:0 8px 24px rgba(0,0,0,.55);
+--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--font-anthropic-serif:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+--cds-font-size-caption:12px;--cds-font-size-body:14px;--cds-font-size-heading:17px;--cds-font-size-title:30px;--cds-font-weight-medium:600;
+--cds-gap-xs:4px;--cds-gap-sm:8px;--cds-gap-md:12px;--cds-gap-lg:16px;--cds-gap-xl:24px;--cds-pad-lg:18px;--cds-radius:12px}
+html{background:#070b18}
+body{margin:0;min-height:100vh;color:var(--color-fg);line-height:1.45;-webkit-text-size-adjust:100%;background:radial-gradient(900px 520px at -8% -6%,rgba(77,163,255,.22),transparent 62%),radial-gradient(820px 560px at 108% 8%,rgba(255,95,162,.16),transparent 60%),radial-gradient(900px 700px at 50% 118%,rgba(255,159,67,.12),transparent 60%),#070b18;background-attachment:fixed}
+#dash-root{max-width:1040px;margin:0 auto;padding:20px 16px 48px;box-sizing:border-box}
 [hidden]{display:none!important}
-.dash-select{font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg);background-color:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:6px 10px;max-width:100%}
-.rd-tab:focus-visible,.rd-ubtn:focus-visible,.dash-select:focus-visible{outline:2px solid #3B82F6;outline-offset:2px}
+.dash-select{font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg);background-color:#0e1530;border:1px solid var(--color-border-line);border-radius:10px;padding:7px 10px;max-width:100%}
+.rd-tab:focus-visible,.rd-ubtn:focus-visible,.dash-select:focus-visible{outline:2px solid #4DA3FF;outline-offset:2px}
 
 .rd-wrap{display:flex;flex-direction:column;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg);font-size:var(--cds-font-size-body)}
-.rd-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0}
+.rd-hero{position:relative;overflow:hidden;border-radius:calc(var(--cds-radius) * 1.5);padding:26px 24px 70px;background:radial-gradient(120% 140% at 0% 0%,#24408f 0%,rgba(36,64,143,0) 55%),radial-gradient(90% 120% at 100% 100%,#7a2a6b 0%,rgba(122,42,107,0) 60%),#0b1020;color:#f4f6ff}
+.rd-title{position:relative;font-family:var(--font-anthropic-sans);font-weight:800;letter-spacing:-.02em;font-size:calc(var(--cds-font-size-title) * 1.15);line-height:1.1;margin:0;color:#ffffff}
+.rd-hero-sub{position:relative;margin:6px 0 0 0;color:#b9c4e6;font-size:var(--cds-font-size-body)}
+.rd-pulse{position:absolute;left:0;right:0;bottom:6px;width:100%;height:58px;pointer-events:none}
+.rd-pulse path{fill:none;stroke:#ff5fa2;stroke-width:2.5;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke;opacity:.85;filter:drop-shadow(0 0 6px rgba(255,95,162,.9))}
+.rd-pulse path.rd-pulse-b{stroke:#4da3ff;opacity:.35;filter:none}
+@media (prefers-reduced-motion:no-preference){.rd-pulse path.rd-pulse-a{stroke-dasharray:1;stroke-dashoffset:1;animation:rd-beat 2.6s ease-out .2s forwards}}
+@keyframes rd-beat{to{stroke-dashoffset:0}}
 .rd-lede{margin:0;max-width:62ch}
 .rd-num{font-variant-numeric:tabular-nums}
 .rd-tabs{display:inline-flex;align-self:flex-start;border:1px solid var(--color-border-line);border-radius:var(--cds-radius);overflow:hidden}
@@ -67,12 +74,43 @@ body{margin:0;background:var(--color-bg);color:var(--color-fg);line-height:1.45;
 .rd-details p{margin:var(--cds-gap-sm) 0 0 0;max-width:70ch}
 [data-dash-source-state=refreshing]{opacity:.5}
 @media print{.rd-tabs,.rd-filters{display:none}.rd-view + .rd-view{break-before:page}}
+
+.rd-hero{padding:34px 28px 78px;border:1px solid #2a3766;box-shadow:0 18px 50px rgba(0,0,0,.45)}
+.rd-title{font-size:38px;background:linear-gradient(90deg,#ffffff 0%,#bcd8ff 45%,#ffb3d2 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.rd-tabs{border-color:#2a3766;border-radius:999px;background:#0e1530}
+.rd-tab,.rd-ubtn{background:transparent;color:var(--color-fg-muted);padding:7px 18px;border-radius:999px}
+.rd-tab[aria-pressed=true],.rd-ubtn[aria-pressed=true]{background:linear-gradient(90deg,#4DA3FF,#8f7bff 55%,#FF5FA2);color:#06101f;font-weight:700}
+.rd-card{background:linear-gradient(180deg,#151e3b 0%,#10172f 100%);border-color:#263156;box-shadow:0 10px 30px rgba(0,0,0,.32)}
+.rd-tiles .rd-card{position:relative;overflow:hidden}
+.rd-tiles .rd-card::before{content:'';position:absolute;left:0;right:0;top:0;height:3px;background:#4DA3FF}
+.rd-tiles .rd-card:nth-child(2)::before{background:#2DD4BF}
+.rd-tiles .rd-card:nth-child(3)::before{background:#FF9F43}
+.rd-tiles .rd-card:nth-child(4)::before{background:#FF5FA2}
+.rd-tile-value{font-weight:800;font-size:34px;letter-spacing:-.02em;color:#ffffff}
+.rd-tiles .rd-card:nth-child(1) .rd-tile-value{color:#8cc4ff}
+.rd-tiles .rd-card:nth-child(2) .rd-tile-value{color:#6ee7d3}
+.rd-tiles .rd-card:nth-child(3) .rd-tile-value{color:#ffbe7a}
+.rd-tiles .rd-card:nth-child(4) .rd-tile-value{color:#ff94c0}
+.rd-lede{font-size:15px;color:#cdd6f4}
+.rd-lede b{color:#ffffff}
+.rd-h2{font-weight:700}
+.rd-table tbody tr:hover td{background:rgba(77,163,255,.07)}
+.rd-fact-value{font-weight:700}
+@media (max-width:520px){.rd-title{font-size:30px}.rd-hero{padding:26px 20px 72px}}
+@media print{body{background:#070b18}}
 </style>
 </head>
 <body>
 <div id="dash-root">
 <div class='rd-wrap'>
-  <header id='rd-header'><h1 class='rd-title' id='rd-title'>Running Dashboard</h1></header>
+  <header class='rd-hero' id='rd-header'>
+    <svg class='rd-pulse' viewBox='0 0 600 100' preserveAspectRatio='none' aria-hidden='true'>
+      <path class='rd-pulse-b' d='M0 60 H600'/>
+      <path class='rd-pulse-a' pathLength='1' d='M0 60 H90 l8 -10 l8 10 h14 l9 -50 l11 84 l9 -34 h20 l9 -14 l10 14 H330 l8 -10 l8 10 h14 l9 -50 l11 84 l9 -34 h20 l9 -14 l10 14 H600'/>
+    </svg>
+    <h1 class='rd-title' id='rd-title'>Running Dashboard</h1>
+    <p class='rd-hero-sub' id='rd-sub'>Every run, straight from the watch</p>
+  </header>
 
   <div class='rd-bar' id='rd-bar'>
   <div class='rd-tabs' role='group' aria-label='View' id='rd-tabs'>
@@ -279,9 +317,9 @@ const dayLabel = (d) => d3.utcFormat('%b %-d')(utc(d));
 const fullLabel = (d) => d3.utcFormat('%b %-d, %Y')(utc(d));
 const monthLabel = (m) => d3.utcFormat('%b %Y')(utc(m + '-01'));
 const TYPES = ['Outdoor', 'Treadmill', 'Build-up'];
-const TYPE_COLOR = {'Outdoor': '#3B82F6', 'Treadmill': '#F97316', 'Build-up': '#EC4899'};
-const ZC = ['#3B82F6', '#14B8A6', '#EAB308', '#F97316', '#EC4899'], ZN = ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4', 'Zone 5'];
-const MONTH_COLORS = ['#EAB308', '#A855F7', '#14B8A6', '#EF4444', '#22C55E', '#06B6D4', '#D946EF', '#84CC16', '#F97316', '#3B82F6', '#EC4899', '#6366F1'];
+const TYPE_COLOR = {'Outdoor': '#4DA3FF', 'Treadmill': '#FF9F43', 'Build-up': '#FF5FA2'};
+const ZC = ['#4DA3FF', '#2DD4BF', '#F5B700', '#FF9F43', '#FF5FA2'], ZN = ['Zone 1', 'Zone 2', 'Zone 3', 'Zone 4', 'Zone 5'];
+const MONTH_COLORS = ['#F5B700', '#B58CFF', '#2DD4BF', '#FF6B6B', '#4ADE80', '#22D3EE', '#E879F9', '#A3E635', '#FF9F43', '#4DA3FF', '#FF5FA2', '#818CF8'];
 
 dash.calc('allruns', {
   title: 'Every session, one row each',
