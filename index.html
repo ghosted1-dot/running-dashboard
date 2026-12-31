@@ -80,6 +80,25 @@ body{margin:0;min-height:100vh;color:var(--color-fg);line-height:1.45;-webkit-te
 .rd-details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
 .rd-details p{margin:var(--cds-gap-sm) 0 0 0;max-width:70ch}
 [data-dash-source-state=refreshing]{opacity:.5}
+.rd-zoomable{position:relative}
+.rd-zoomable>.rd-h2,.rd-zoomable>.rd-h3{padding-right:46px}
+.rd-zoom{position:absolute;top:10px;right:10px;width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;padding:0;border:1px solid var(--color-border-line);border-radius:10px;background:transparent;color:var(--color-fg-muted);cursor:pointer}
+.rd-zoom:hover{color:var(--color-fg);border-color:#4DA3FF}
+.rd-zoom:focus-visible,.rd-fbtn:focus-visible{outline:2px solid #4DA3FF;outline-offset:2px}
+.rd-zoom svg{display:block;pointer-events:none}
+div.rd-zoomable>.rd-zoom{top:-8px;right:0}
+.rd-full{position:fixed;top:0;right:0;bottom:0;left:0;z-index:1000;margin:0;border:0;border-radius:0;box-shadow:none;overflow:auto;overscroll-behavior:contain;box-sizing:border-box;padding:66px 16px 16px;background-color:var(--color-panel)}
+.rd-full>.rd-zoom,.rd-full>.rd-note{display:none}
+.rd-full>.rd-h2,.rd-full>.rd-h3{padding-right:0}
+.rd-full svg,.rd-full svg *{touch-action:none!important;vector-effect:non-scaling-stroke}
+.rd-full .rd-chart svg,.rd-full .rd-cal svg{cursor:grab}
+.rd-fullbar{position:fixed;top:0;left:0;right:0;z-index:1001;display:flex;align-items:center;gap:8px;padding:9px 16px;box-sizing:border-box;background:var(--color-panel);border-bottom:1px solid var(--color-border-line)}
+.rd-fullbar[hidden]{display:none}
+.rd-fullhint{flex:1;min-width:0;font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rd-fbtn{font:inherit;font-size:var(--cds-font-size-body);min-width:40px;height:38px;padding:0 12px;border:1px solid var(--color-border-line);border-radius:10px;background:transparent;color:var(--color-fg);cursor:pointer}
+.rd-fbtn:hover{border-color:#4DA3FF}
+@media (max-width:560px){.rd-fullhint{visibility:hidden}}
+@media print{.rd-zoom,.rd-fullbar{display:none}}
 @media print{.rd-tabs,.rd-filters{display:none}.rd-view + .rd-view{break-before:page}}
 
 .rd-hero{--rd-hero-x:28px;padding:34px 28px 30px;border:1px solid #2a3766;box-shadow:0 18px 50px rgba(0,0,0,.45)}
@@ -183,25 +202,29 @@ body{margin:0;min-height:100vh;color:var(--color-fg);line-height:1.45;-webkit-te
       </div>
     </section>
 
-    <section class='rd-card' id='weekly'>
+    <section class='rd-card rd-zoomable' id='weekly'>
+      <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
       <h2 class='rd-h2'>Distance by week</h2>
       <p class='rd-note'>One bar per week, Monday to Sunday. Each block is one run, coloured by session type. Point at or tap a bar for each run and the week's total.</p>
       <div class='rd-chart' data-draw='week-bars' data-kind='type' data-source='weeks allruns'>—</div>
     </section>
 
-    <section class='rd-card' id='efficiency'>
+    <section class='rd-card rd-zoomable' id='efficiency'>
+      <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
       <h2 class='rd-h2'>Pace against heart rate</h2>
       <p class='rd-note'>One dot per session, coloured by month. Further right is faster and lower is an easier heart rate, so progress shows as dots moving down and to the right. Open dots are build-up sessions, where walking is averaged into the pace. Tap a dot for the session.</p>
       <div class='rd-chart' data-draw='scatter' data-source='allruns'>—</div>
     </section>
 
-    <section class='rd-card' id='calendar'>
+    <section class='rd-card rd-zoomable' id='calendar'>
+      <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
       <h2 class='rd-h2'>Calendar</h2>
       <p class='rd-note'>One square per day. A stronger colour is a longer session. Tap a square for the session.</p>
       <div class='rd-cal' data-draw='calendar' data-source='allruns'>—</div>
     </section>
 
-    <section class='rd-card' id='zones-weekly'>
+    <section class='rd-card rd-zoomable' id='zones-weekly'>
+      <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
       <h2 class='rd-h2'>Time in heart-rate zones by week</h2>
       <p class='rd-note'>Minutes in each zone, from the watch summaries. The watch moved its zone bands down by one or two beats around October 21. Zones 1 and 2 were not recorded for four runs in November.</p>
       <div class='rd-chart' data-draw='week-bars' data-kind='zones' data-source='weeks'>—</div>
@@ -219,20 +242,23 @@ body{margin:0;min-height:100vh;color:var(--color-fg);line-height:1.45;-webkit-te
       <h2 class='rd-h2'>Kilometre by kilometre</h2>
       <p class='rd-note'>The chosen session against all continuous runs. The shaded band is the slowest and fastest those runs have been at each kilometre, and the broken line is their average. On a narrow screen only some points carry a label, so tap the chart for any kilometre.</p>
       <div class='rd-stack'>
-        <div id='run-pace-block'>
+        <div class='rd-zoomable' id='run-pace-block'>
+          <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
           <h3 class='rd-h3' data-unit='km'>Pace per km (faster is higher)</h3>
           <h3 class='rd-h3' data-unit='mi' hidden>Pace per mile over each kilometre split (faster is higher)</h3>
           <p class='rd-note' data-unit='mi' hidden>The watch recorded these splits per kilometre, so the points are still kilometres. Each one shows its pace in minutes per mile.</p>
           <div class='rd-chart' data-draw='run-splits' data-field='pace_s' data-source='splits kmstats allruns'>—</div>
         </div>
-        <div id='run-hr-block'>
+        <div class='rd-zoomable' id='run-hr-block'>
+          <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
           <h3 class='rd-h3'>Heart rate per km (bpm)</h3>
           <div class='rd-chart' data-draw='run-splits' data-field='hr' data-source='splits kmstats allruns'>—</div>
         </div>
       </div>
     </section>
 
-    <section class='rd-card' id='run-zones'>
+    <section class='rd-card rd-zoomable' id='run-zones'>
+      <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
       <h2 class='rd-h2'>Time in heart-rate zones</h2>
       <p class='rd-note'>Whole workout, from the watch summary, including any warm-up or cooldown walk.</p>
       <div class='rd-donut' data-draw='run-zones' data-source='allruns'>—</div>
@@ -240,7 +266,8 @@ body{margin:0;min-height:100vh;color:var(--color-fg);line-height:1.45;-webkit-te
   </section>
 
   <section class='rd-view' id='cadence' hidden>
-    <section class='rd-card' id='cadence-trend'>
+    <section class='rd-card rd-zoomable' id='cadence-trend'>
+      <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
       <h2 class='rd-h2'>Cadence by session</h2>
       <p class='rd-note'>Steps per minute, one dot per session since September, coloured by session type. A filled dot is running-only cadence: the average of a treadmill session's per-km cadence, which leaves out the cooldown walk. A ring is the watch's average for the whole workout, walks included, used where the screenshots gave no per-km cadence: every outdoor session, where the watch shows power instead, and the treadmill runs of Nov 24 and Nov 26. Build-up sessions mixed walking and running, so they sit lower. Tap a dot for the session.</p>
       <div class='rd-chart' data-draw='cadence' data-source='allruns'>—</div>
@@ -284,6 +311,14 @@ body{margin:0;min-height:100vh;color:var(--color-fg);line-height:1.45;-webkit-te
       </div>
     </section>
   </section>
+
+  <div class='rd-fullbar' id='rd-fullbar' hidden>
+    <span class='rd-fullhint'>Pinch, scroll or double-tap to zoom. Drag to move.</span>
+    <button type='button' class='rd-fbtn' data-zoom='out' aria-label='Zoom out'>&minus;</button>
+    <button type='button' class='rd-fbtn' data-zoom='in' aria-label='Zoom in'>+</button>
+    <button type='button' class='rd-fbtn' data-zoom='reset'>Reset</button>
+    <button type='button' class='rd-fbtn' data-zoom='close'>Close</button>
+  </div>
 
   <details class='rd-details' id='rd-notes'>
     <summary>How these numbers are measured</summary>
@@ -493,6 +528,8 @@ function makeTip(el) {
         tip.appendChild(r);
       });
       tip.hidden = false;
+      const z = el._rdz, sv = z && el.querySelector('svg');
+      if (sv) { const b = sv.getBoundingClientRect(), s = (b.width || z.W) / z.W, top = b.top - el.getBoundingClientRect().top; x = z.t.k * x + z.t.x * s; y = Math.min(top + b.height - 40, Math.max(top, top + z.t.k * (y - top) + z.t.y * s)); }
       const w = tip.offsetWidth, cw = el.clientWidth;
       let left = x + 12;
       if (left + w > cw - 2) left = x - w - 12;
@@ -522,6 +559,40 @@ function legend(el, items) {
     item.append(sw, tx); box.appendChild(item);
   });
   el.appendChild(box);
+}
+
+// Enlarged view: a chart's card fills the page, its drawing grows to fit, and it can be zoomed and dragged.
+const fullBox = (el) => el.closest('.rd-full');
+// Where a drawing's svg starts inside its element. An svg has no offsetTop in most browsers.
+const svgTop = (svg) => svg.node().getBoundingClientRect().top - svg.node().parentNode.getBoundingClientRect().top;
+function roomFor(el) {
+  const box = fullBox(el);
+  if (!box) return 0;
+  const used = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+  const inner = Array.from(el.children).reduce((h, c) => h + (c.tagName === 'DIV' ? c.offsetHeight + 8 : 0), 0);
+  return box.clientHeight - used - inner - 20;
+}
+const chartH = (el, base, W) => (fullBox(el) ? Math.max(base, Math.min(roomFor(el), W * 1.25)) : base);
+function zoomable(el, svg, W, H) {
+  el._rdz = null; el._rdzoom = null;
+  if (!fullBox(el)) return;
+  const node = svg.node(), g = document.createElementNS(node.namespaceURI, 'g');
+  g.append(...Array.from(node.childNodes));
+  node.appendChild(g);
+  const zoom = d3.zoom().scaleExtent([1, 8]).extent([[0, 0], [W, H]]).translateExtent([[0, 0], [W, H]]).on('zoom', (ev) => {
+    const t = ev.transform;
+    g.setAttribute('transform', t.toString());
+    // Dots, labels and label boxes keep their size, so zooming spreads crowded points apart.
+    const about = (n, cx, cy) => n.setAttribute('transform', t.k === 1 ? '' : 'translate(' + cx + ',' + cy + ') scale(' + 1 / t.k + ') translate(' + -cx + ',' + -cy + ')');
+    g.querySelectorAll('circle').forEach((c) => { if (!c.dataset.r) c.dataset.r = c.getAttribute('r'); c.setAttribute('r', c.dataset.r / t.k); });
+    g.querySelectorAll('text').forEach((n) => about(n, +n.getAttribute('x') || 0, +n.getAttribute('y') || 0));
+    g.querySelectorAll('rect.rd-bubbox').forEach((n) => about(n, +n.getAttribute('x') + n.getAttribute('width') / 2, +n.getAttribute('y') + n.getAttribute('height') / 2));
+    el._rdz = t.k === 1 ? null : {t, W};
+    node.style.overflow = t.k === 1 ? '' : 'hidden';
+    el.querySelectorAll('.rd-tip').forEach((n) => { n.hidden = true; });
+  });
+  svg.call(zoom);
+  el._rdzoom = {svg, zoom};
 }
 
 dash.draw('kpi', (el) => {
@@ -559,7 +630,7 @@ dash.draw('week-bars', (el) => {
   const fmt = zones ? (v) => clock(v * 60) : (v) => v.toFixed(1) + U();
   const suf = zones ? ' min' : U();
   legend(el, names.map((n, i) => ({name: n, color: cols[i]})));
-  const W = Math.max(280, el.clientWidth || 600), H = 210;
+  const W = Math.max(280, el.clientWidth || 600), H = chartH(el, 210, W);
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
     .attr('aria-label', zones ? 'Stacked bars of minutes in each heart-rate zone, one bar per week' : 'Bars of distance, one bar per week, with one block for each run');
   const total = (w) => d3.sum(keys, (k) => val(w, k));
@@ -601,9 +672,10 @@ dash.draw('week-bars', (el) => {
       const lines = zones ? keys.map((k, i) => ({color: cols[i], text: names[i] + ': ' + fmt(val(w, k)), v: val(w, k)})).filter((l) => l.v)
         : runsIn(w).slice().reverse().map((r) => ({color: TYPE_COLOR[r.type], text: dayLabel(r.date) + ': ' + distOf(r).toFixed(2) + U() + ', ' + r.type}));
       lines.push({text: 'Total: ' + fmt(total(w)) + ' in ' + w.sessions + (w.sessions === 1 ? ' session' : ' sessions')});
-      tip.show('Week of ' + dayLabel(w.week), lines, (x(w.week) + x.bandwidth() / 2) * scale(), svg.node().offsetTop + 4);
+      tip.show('Week of ' + dayLabel(w.week), lines, (x(w.week) + x.bandwidth() / 2) * scale(), svgTop(svg) + 4);
     })
     .on('pointerleave', () => tip.hide());
+  zoomable(el, svg, W, H);
 });
 
 dash.draw('scatter', (el) => {
@@ -615,7 +687,7 @@ dash.draw('scatter', (el) => {
   const months = Array.from(new Set(rows.map((r) => r.month))).sort();
   const colorOf = (r) => MONTH_COLORS[months.indexOf(r.month) % MONTH_COLORS.length];
   legend(el, months.map((m, i) => ({name: monthLabel(m), color: MONTH_COLORS[i % MONTH_COLORS.length]})).concat([{name: 'Build-up session', color: 'var(--color-fg)', look: 'open'}]));
-  const W = Math.max(280, el.clientWidth || 600), H = 270;
+  const W = Math.max(280, el.clientWidth || 600), H = chartH(el, 270, W);
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
     .attr('aria-label', 'Scatter chart of average pace against average heart rate, one dot per session');
   const pk = mi() ? 'pace_mi_s' : 'pace_s', pad = mi() ? 20 : 12;
@@ -637,8 +709,9 @@ dash.draw('scatter', (el) => {
   const scale = () => (svg.node().clientWidth || W) / W;
   svg.append('g').selectAll('circle').data(rows).join('circle')
     .attr('cx', (r) => x(r[pk])).attr('cy', (r) => y(r.run_hr)).attr('r', 12).style('fill', 'transparent')
-    .on('pointerenter pointerdown', (ev, r) => tip.show(fullLabel(r.date) + ', ' + r.type, [{text: paceOf(r) + perUnit() + ' at ' + r.run_hr + ' bpm'}, {text: distOf(r).toFixed(2) + U()}], x(r[pk]) * scale(), svg.node().offsetTop + y(r.run_hr) * scale() + 10))
+    .on('pointerenter pointerdown', (ev, r) => tip.show(fullLabel(r.date) + ', ' + r.type, [{text: paceOf(r) + perUnit() + ' at ' + r.run_hr + ' bpm'}, {text: distOf(r).toFixed(2) + U()}], x(r[pk]) * scale(), svgTop(svg) + y(r.run_hr) * scale() + 10))
     .on('pointerleave', () => tip.hide());
+  zoomable(el, svg, W, H);
 });
 
 dash.draw('calendar', (el) => {
@@ -652,7 +725,7 @@ dash.draw('calendar', (el) => {
   const byDate = new Map(all.map((r) => [r.date, r]));
   const maxKm = d3.max(all, (r) => r.dist_km) || 1;
   const W = Math.max(280, el.clientWidth || 600), left = 26, top = 16;
-  const pitch = Math.min(24, (W - left) / nWeeks), cell = Math.max(2, pitch - 2);
+  const pitch = Math.min(fullBox(el) ? Math.max(24, (roomFor(el) - top - 2) / 7) : 24, (W - left) / nWeeks), cell = Math.max(2, pitch - 2);
   const H = top + 7 * pitch + 2;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
     .attr('aria-label', 'Calendar of sessions, one square per day, weeks left to right');
@@ -674,9 +747,10 @@ dash.draw('calendar', (el) => {
     .style('touch-action', 'pan-y')
     .on('pointerenter pointerdown', (ev, d) => {
       if (!d.run) return tip.hide();
-      tip.show(fullLabel(d.iso), [{color: TYPE_COLOR[d.run.type], text: d.run.type + ', ' + distOf(d.run).toFixed(2) + U()}, {text: paceOf(d.run) + perUnit()}], (left + d.w * pitch + cell) * scale(), svg.node().offsetTop + (top + d.d * pitch) * scale());
+      tip.show(fullLabel(d.iso), [{color: TYPE_COLOR[d.run.type], text: d.run.type + ', ' + distOf(d.run).toFixed(2) + U()}, {text: paceOf(d.run) + perUnit()}], (left + d.w * pitch + cell) * scale(), svgTop(svg) + (top + d.d * pitch) * scale());
     })
     .on('pointerleave', () => tip.hide());
+  zoomable(el, svg, W, H);
 });
 
 // Cadence: one dot per session by date. Filled is running-only (per-km splits), a ring is the watch's whole-workout average.
@@ -688,7 +762,7 @@ dash.draw('cadence', (el) => {
   el.replaceChildren();
   const LINE = '#B58CFF', split = (r) => r.cadence_basis === 'Running only';
   legend(el, TYPES.map((t) => ({name: t, color: TYPE_COLOR[t]})).concat([{name: 'Running only', color: 'var(--color-fg)'}, {name: 'Watch average, walks included', color: 'var(--color-fg)', look: 'open'}]));
-  const W = Math.max(280, el.clientWidth || 600), H = 290, DAY = 86400000;
+  const W = Math.max(280, el.clientWidth || 600), H = chartH(el, 290, W), DAY = 86400000;
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
     .attr('aria-label', 'Line chart of cadence in steps per minute, one dot per session by date');
   const ext = d3.extent(rows, (r) => r.cadence_run);
@@ -719,9 +793,10 @@ dash.draw('cadence', (el) => {
       const lines = [{color: TYPE_COLOR[r.type], text: r.cadence_run + ' spm, ' + (split(r) ? 'running only' : 'watch average')}];
       if (split(r) && r.cadence_spm != null) lines.push({text: 'Watch average with walks: ' + r.cadence_spm + ' spm'});
       lines.push({text: distOf(r).toFixed(2) + U() + ' at ' + paceOf(r) + perUnit()});
-      tip.show(fullLabel(r.date) + ', ' + r.type, lines, x(t(r)) * scale(), svg.node().offsetTop + y(r.cadence_run) * scale() + 10);
+      tip.show(fullLabel(r.date) + ', ' + r.type, lines, x(t(r)) * scale(), svgTop(svg) + y(r.cadence_run) * scale() + 10);
     })
     .on('pointerleave', () => tip.hide());
+  zoomable(el, svg, W, H);
 });
 
 // Run detail: the session chosen in the picker, the latest one until a choice is made.
@@ -766,7 +841,7 @@ dash.draw('run-splits', (el) => {
   const band = stats.filter((b) => b['avg_' + pre] != null).map((b) => ({x: +b.km, lo: b['min_' + pre] * k, hi: b['max_' + pre] * k, avg: b['avg_' + pre] * k}));
   if (!pts.length && !band.length) return placeholder(el, []);
   legend(el, [{name: dayLabel(r.date) + ' (' + r.type + ')', color: COLOR, look: 'line'}, {name: 'Average of continuous runs', color: 'var(--color-fg)', look: 'dash'}, {name: 'Slowest to fastest', color: 'var(--color-fg)', fade: 0.18}]);
-  const W = Math.max(280, el.clientWidth || 600), H = 240;
+  const W = Math.max(280, el.clientWidth || 600), H = chartH(el, 240, W);
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
     .attr('aria-label', (pace ? 'Pace' : 'Heart rate') + ' for each kilometre of the chosen session, against the range and average of continuous runs');
   const vals = pts.map((p) => p.y).concat(band.map((b) => b.lo), band.map((b) => b.hi));
@@ -798,24 +873,25 @@ dash.draw('run-splits', (el) => {
     labels.filter((d, i) => i % skip === 0).forEach((d, i) => {
       const below = stagger && i % 2 === 1;
       const cx = Math.min(W - 1 - bw / 2, Math.max(ml + bw / 2 - 4, x(d.p.x))), cy = y(d.p.y) + (below ? 14 : -14);
-      g.append('rect').attr('x', cx - bw / 2).attr('y', cy - bh / 2).attr('width', bw).attr('height', bh).attr('rx', bh / 2).style('fill', 'var(--color-panel)').style('stroke', COLOR).style('stroke-width', 1);
+      g.append('rect').attr('class', 'rd-bubbox').attr('x', cx - bw / 2).attr('y', cy - bh / 2).attr('width', bw).attr('height', bh).attr('rx', bh / 2).style('fill', 'var(--color-panel)').style('stroke', COLOR).style('stroke-width', 1);
       g.append('text').attr('class', 'rd-bub').attr('x', cx).attr('y', cy).attr('dy', '0.34em').attr('text-anchor', 'middle').text(d.t);
     });
   }
   const rule = svg.append('line').attr('y1', mt).attr('y2', H - mb).style('stroke', 'var(--cds-chart-axis)').style('display', 'none');
   const tip = makeTip(el);
   const move = (ev) => {
-    const px = d3.pointer(ev, svg.node())[0];
+    const p0 = d3.pointer(ev, svg.node())[0], px = el._rdz ? el._rdz.t.invertX(p0) : p0;
     const km = Math.max(1, Math.min(maxKm, Math.round(x.invert(px))));
     rule.attr('x1', x(km)).attr('x2', x(km)).style('display', null);
     const p = pts.find((d) => d.x === km), b = band.find((d) => d.x === km);
     const lines = [];
     if (p) lines.push({color: COLOR, text: dayLabel(r.date) + ': ' + fmt(p.y)});
     if (b) { lines.push({text: 'Average: ' + fmt(b.avg)}); lines.push({text: 'Range: ' + fmt(b.lo) + ' to ' + fmt(b.hi)}); }
-    tip.show('Km ' + km, lines, x(km) * ((svg.node().clientWidth || W) / W), svg.node().offsetTop + 4);
+    tip.show('Km ' + km, lines, x(km) * ((svg.node().clientWidth || W) / W), svgTop(svg) + 4);
   };
   svg.append('rect').attr('x', ml).attr('y', mt).attr('width', W - ml - mr).attr('height', H - mt - mb).style('fill', 'transparent').style('touch-action', 'pan-y')
     .on('pointermove', move).on('pointerdown', move).on('pointerleave', () => { rule.style('display', 'none'); tip.hide(); });
+  zoomable(el, svg, W, H);
 });
 
 dash.draw('run-zones', (el) => {
@@ -829,10 +905,10 @@ dash.draw('run-zones', (el) => {
   const tag = document.createElement('span'); tag.textContent = r.date === all[all.length - 1].date ? ' (most recent run)' : '';
   cap.appendChild(tag); el.appendChild(cap);
   if (!total) { const none = document.createElement('div'); none.textContent = 'No zone times recorded for this session'; el.appendChild(none); return; }
-  const S = 170, R = 80;
+  const S = fullBox(el) ? Math.max(170, Math.min(520, el.clientWidth - 8, roomFor(el) - 150)) : 170, R = S / 2 - 5;
   const svg = d3.select(el).append('svg').attr('width', S).attr('height', S).attr('viewBox', '0 0 ' + S + ' ' + S).attr('role', 'img').attr('aria-label', 'Donut chart of time in each heart-rate zone for the chosen session');
   const g = svg.append('g').attr('transform', 'translate(' + S / 2 + ',' + S / 2 + ')');
-  const arc = d3.arc().innerRadius(R - 28).outerRadius(R).padAngle(0.02);
+  const arc = d3.arc().innerRadius(R * 0.65).outerRadius(R).padAngle(0.02);
   g.selectAll('path').data(d3.pie().sort(null)(z)).join('path').attr('d', arc).style('fill', (d, i) => ZC[i]);
   g.append('text').attr('class', 'rd-mid').attr('text-anchor', 'middle').attr('dy', '-0.1em').text(clock(total));
   g.append('text').attr('text-anchor', 'middle').attr('dy', '1.2em').text('recorded');
@@ -845,6 +921,7 @@ dash.draw('run-zones', (el) => {
     list.append(sw, name, time, share);
   });
   el.appendChild(list);
+  zoomable(el, svg, S, S);
 });
 
 // Log filters: session type is fixed in the page, months come from the data.
@@ -904,6 +981,35 @@ document.querySelectorAll('#dash-root .rd-ubtn').forEach((b) => {
 applyUnit(false);
 const startTab = location.hash.slice(1);
 if (TAB_DRAWS[startTab] && startTab !== 'overview') showTab(startTab);
+// Enlarge: the button on a chart opens its card over the whole page. The bar at the top zooms or closes it.
+let fullEl = null;
+const drawIn = (box) => { new Set(Array.from(box.querySelectorAll('[data-draw]'), (e) => e.dataset.draw)).forEach((n) => dash.draw(n)); };
+function setFull(box) {
+  const was = fullEl;
+  if (was) was.classList.remove('rd-full');
+  fullEl = box || null;
+  if (fullEl) { fullEl.classList.add('rd-full'); fullEl.scrollTop = 0; }
+  document.querySelectorAll('#dash-root .rd-fullbar').forEach((b) => { b.hidden = !fullEl; });
+  if (was) drawIn(was);
+  if (fullEl) drawIn(fullEl);
+}
+document.querySelectorAll('#dash-root .rd-zoom').forEach((b) => {
+  b.addEventListener('click', () => setFull(b.closest('.rd-zoomable')));
+});
+document.querySelectorAll('#dash-root .rd-fbtn').forEach((b) => {
+  b.addEventListener('click', () => {
+    const act = b.dataset.zoom;
+    if (act === 'close' || !fullEl) return setFull(null);
+    fullEl.querySelectorAll('[data-draw]').forEach((el) => {
+      const z = el._rdzoom;
+      if (!z) return;
+      if (act === 'reset') z.svg.transition().duration(200).call(z.zoom.transform, d3.zoomIdentity);
+      else z.svg.transition().duration(200).call(z.zoom.scaleBy, act === 'in' ? 1.6 : 1 / 1.6);
+    });
+  });
+});
+window.addEventListener('keydown', (ev) => { if (ev.key === 'Escape' && fullEl) setFull(null); });
+window.addEventListener('beforeprint', () => { if (fullEl) setFull(null); });
 window.addEventListener('beforeprint', () => { document.querySelectorAll('#dash-root .rd-view').forEach((v) => { v.hidden = false; }); Object.keys(TAB_DRAWS).forEach((k) => TAB_DRAWS[k].forEach((n) => dash.draw(n))); });
 window.addEventListener('afterprint', () => showTab(openTab));
 
