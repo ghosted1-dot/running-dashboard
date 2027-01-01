@@ -272,7 +272,7 @@ div.rd-zoomable>.rd-zoom{top:-8px;right:0}
     <section class='rd-card rd-zoomable' id='cadence-trend'>
       <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
       <h2 class='rd-h2'>Cadence by session</h2>
-      <p class='rd-note'>Steps per minute, one bar per session since September, coloured by session type. The bars start at 100 steps per minute, not zero, so the differences between runs are easier to see. A solid bar is running-only cadence: the average of a session's per-km cadence up to its last full kilometre, which leaves out the cooldown walk. An outlined bar is the watch's average for the whole workout, walks included, used where no per-km cadence has been sent yet. Build-up sessions mixed walking and running, so they sit lower. Point at or tap a bar for the session.</p>
+      <p class='rd-note'>Steps per minute, one bar per session since September, coloured by session type. The bars start at 100 steps per minute, not zero, so the differences between runs are easier to see. A solid bar is running-only cadence: the average of a session's per-km cadence up to its last full kilometre, which leaves out the cooldown walk. A first kilometre walked as a warm-up is left out too. An outlined bar is the watch's average for the whole workout, walks included, used where no per-km cadence has been sent yet. Build-up sessions mixed walking and running, so they sit lower. Point at or tap a bar for the session.</p>
       <div class='rd-chart' data-draw='cadence' data-source='allruns'>—</div>
     </section>
   </section>
@@ -365,7 +365,7 @@ div.rd-zoomable>.rd-zoom{top:-8px;right:0}
     <p>Treadmill sessions use the watch estimate of distance and pace, which can differ from the treadmill console. The September and early October treadmill sessions came before the watch had been calibrated on outdoor runs, probably on an Apple Watch Series 9.</p>
     <p>In miles view, distances are the watch kilometres divided by 1.609344, paces are converted to minutes per mile, and climb is converted to feet. Splits stay as the watch recorded them, one per kilometre.</p>
     <p>Peak heart rate, average power, cadence, elevation gain and zone times are the Apple Watch figures for the whole workout.</p>
-    <p>On the Cadence tab, a session with per-km cadence shows the average of those splits up to its last full kilometre, which leaves out the part kilometre and cooldown walk at the end. A session without per-km cadence shows the watch's whole-workout average. The Log keeps the watch average for every session.</p>
+    <p>On the Cadence tab, a session with per-km cadence shows the average of those splits up to its last full kilometre, which leaves out the part kilometre and cooldown walk at the end. A first kilometre that was a warm-up walk, under 140 steps per minute and at least 8 below the rest of the run, is left out as well. A session without per-km cadence shows the watch's whole-workout average. The Log keeps the watch average for every session.</p>
     <p>Active calories are the energy the watch credits to the workout itself. Total calories add what the body would have burned at rest over the same time. A session whose screenshots did not show calories has no figure, appears as an outlined stub on the Calories tab and is left out of the calorie totals.</p>
     <p>All figures are transcribed from Apple Watch workout screenshots.</p>
   </details>
@@ -434,8 +434,12 @@ dash.calc('allruns', {
       if (!kms.length) return null;
       const run_s = sum(kms), pace_s = Math.round(run_s / kms.length);
       const hrs = kms.filter((s) => s.hr != null && s.hr !== '');
-      const cads = kms.filter((s) => s.cadence != null && s.cadence !== '');
-      const split_cad = cads.length ? Math.round(cads.reduce((t, s) => t + +s.cadence, 0) / cads.length) : null;
+      const cadsAll = kms.filter((s) => s.cadence != null && s.cadence !== '');
+      const cadMean = (list) => list.reduce((t, s) => t + +s.cadence, 0) / list.length;
+      // A first kilometre walked as a warm-up is left out: under 140 spm and at least 8 below the rest of the run.
+      const warm = cadsAll.length >= 3 && +cadsAll[0].km === 1 && +cadsAll[0].cadence < 140 && cadMean(cadsAll.slice(1)) - +cadsAll[0].cadence >= 8;
+      const cads = warm ? cadsAll.slice(1) : cadsAll;
+      const split_cad = cads.length ? Math.round(cadMean(cads)) : null;
       const d = new Date(run.date + 'T00:00:00Z');
       const monday = new Date(d.getTime() - ((d.getUTCDay() + 6) % 7) * 86400000);
       const best = Math.min(...kms.map((s) => +s.pace_s));
@@ -450,7 +454,7 @@ dash.calc('allruns', {
         peak_hr: num(run.peak_hr), power_w: num(run.power_w), cadence_spm: num(run.cadence_spm), elev_m: num(run.elev_m),
         best_km_s: best, t5_s: kms.length >= 5 ? sum(kms.slice(0, 5)) : null, t10_s: kms.length >= 10 ? sum(kms.slice(0, 10)) : null,
         z1_s: +run.z1_s || 0, z2_s: +run.z2_s || 0, z3_s: +run.z3_s || 0, z4_s: +run.z4_s || 0, z5_s: +run.z5_s || 0,
-        cadence_run: split_cad != null ? split_cad : num(run.cadence_spm), cadence_basis: split_cad != null ? 'Running only' : 'Watch average',
+        cadence_run: split_cad != null ? split_cad : num(run.cadence_spm), cadence_basis: split_cad != null ? 'Running only' : 'Watch average', cadence_warmup: warm,
         active_kcal: num(run.active_kcal), total_kcal: num(run.total_kcal),
         effort: run.effort || '',
       };
@@ -867,6 +871,7 @@ dash.draw('cadence', (el) => {
     .on('pointerenter pointerdown', (ev, r) => {
       const lines = [{color: TYPE_COLOR[r.type], text: r.cadence_run + ' spm, ' + (split(r) ? 'running only' : 'watch average')}];
       if (split(r) && r.cadence_spm != null) lines.push({text: 'Watch average with walks: ' + r.cadence_spm + ' spm'});
+      if (r.cadence_warmup) lines.push({text: 'Warm-up walk in km 1 left out'});
       lines.push({text: distOf(r).toFixed(2) + U() + ' at ' + paceOf(r) + perUnit()});
       tip.show(fullLabel(r.date) + r.tag + ', ' + r.type, lines, (x(r.id) + bw / 2) * scale(), svgTop(svg) + 4);
     })
