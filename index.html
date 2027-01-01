@@ -272,7 +272,7 @@ div.rd-zoomable>.rd-zoom{top:-8px;right:0}
     <section class='rd-card rd-zoomable' id='cadence-trend'>
       <button type='button' class='rd-zoom' aria-label='Enlarge this chart' title='Enlarge'><svg viewBox='0 0 24 24' width='18' height='18' aria-hidden='true' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7'/></svg></button>
       <h2 class='rd-h2'>Cadence by session</h2>
-      <p class='rd-note'>Steps per minute, one dot per session since September, coloured by session type. A filled dot is running-only cadence: the average of a session's per-km cadence up to its last full kilometre, which leaves out the cooldown walk. A ring is the watch's average for the whole workout, walks included, used where no per-km cadence has been sent yet: most outdoor sessions so far, and the treadmill runs of Nov 24 and Nov 26. Build-up sessions mixed walking and running, so they sit lower. Tap a dot for the session.</p>
+      <p class='rd-note'>Steps per minute, one bar per session since September, coloured by session type. The bars start at 100 steps per minute, not zero, so the differences between runs are easier to see. A solid bar is running-only cadence: the average of a session's per-km cadence up to its last full kilometre, which leaves out the cooldown walk. An outlined bar is the watch's average for the whole workout, walks included, used where no per-km cadence has been sent yet. Build-up sessions mixed walking and running, so they sit lower. Point at or tap a bar for the session.</p>
       <div class='rd-chart' data-draw='cadence' data-source='allruns'>—</div>
     </section>
   </section>
@@ -827,40 +827,48 @@ dash.draw('cadence', (el) => {
   const rows = all.filter((r) => r.cadence_run != null);
   if (!rows.length) return placeholder(el, ['allruns']);
   el.replaceChildren();
-  const LINE = '#B58CFF', split = (r) => r.cadence_basis === 'Running only';
+  // Bars rise from 100 spm, not zero, so the run-to-run differences can be seen.
+  const BASE = 100, split = (r) => r.cadence_basis === 'Running only';
   legend(el, TYPES.map((t) => ({name: t, color: TYPE_COLOR[t]})).concat([{name: 'Running only', color: 'var(--color-fg)'}, {name: 'Watch average, walks included', color: 'var(--color-fg)', look: 'open'}]));
-  const W = Math.max(280, el.clientWidth || 600), H = chartH(el, 290, W), DAY = 86400000;
+  const W = Math.max(280, el.clientWidth || 600), H = chartH(el, 290, W);
   const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
-    .attr('aria-label', 'Line chart of cadence in steps per minute, one dot per session by date');
-  const ext = d3.extent(rows, (r) => r.cadence_run);
-  const y = d3.scaleLinear().domain([ext[0] - 4, ext[1] + 6]).nice();
-  const yt = y.ticks(5);
-  const ml = Math.ceil(d3.max(yt, (v) => textWidth(svg, String(v)))) + 10, mr = 18, mt = 12, mb = 40;
+    .attr('aria-label', 'Bar chart of cadence in steps per minute, one bar per session in date order, with bars starting at 100');
+  const top = Math.ceil((d3.max(rows, (r) => r.cadence_run) + 3) / 10) * 10;
+  const y = d3.scaleLinear().domain([BASE, top]);
+  const yt = d3.range(BASE, top + 1, 10);
+  const ml = Math.ceil(d3.max(yt, (v) => textWidth(svg, String(v)))) + 10, mr = 8, mt = 22, mb = 40;
   y.range([H - mb, mt]);
-  const t = (r) => utc(r.date);
-  const x = d3.scaleUtc().domain([new Date(+t(rows[0]) - 3 * DAY), new Date(+t(rows[rows.length - 1]) + 3 * DAY)]).range([ml, W - mr]);
+  const x = d3.scaleBand().domain(rows.map((r) => r.id)).range([ml, W - mr]).paddingInner(0.22).paddingOuter(0.3);
   svg.append('g').selectAll('line').data(yt).join('line').attr('x1', ml).attr('x2', W - mr).attr('y1', (v) => y(v)).attr('y2', (v) => y(v)).style('stroke', 'var(--cds-chart-grid)');
   svg.append('g').selectAll('text').data(yt).join('text').attr('x', ml - 6).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text((v) => v);
-  const months = d3.utcMonth.range(d3.utcMonth.ceil(x.domain()[0]), x.domain()[1]);
-  svg.append('g').selectAll('line').data(months).join('line').attr('x1', (m) => x(m)).attr('x2', (m) => x(m)).attr('y1', mt).attr('y2', H - mb + 5).style('stroke', 'var(--cds-chart-grid)');
-  svg.append('g').selectAll('text').data(months).join('text').attr('x', (m) => x(m) + 4).attr('y', H - mb + 16).text((m) => d3.utcFormat('%b %-d')(m));
-  svg.append('text').attr('x', (ml + W - mr) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('Steps per minute, by session date');
-  svg.append('path').attr('d', d3.line().x((r) => x(t(r))).y((r) => y(r.cadence_run))(rows)).attr('fill', 'none').attr('stroke-linejoin', 'round').style('stroke', LINE).style('stroke-width', 1.75).style('opacity', 0.7);
-  svg.append('g').selectAll('circle').data(rows).join('circle')
-    .attr('cx', (r) => x(t(r))).attr('cy', (r) => y(r.cadence_run)).attr('r', 4.5)
-    .style('fill', (r) => (split(r) ? TYPE_COLOR[r.type] : 'var(--color-panel)')).style('stroke', (r) => TYPE_COLOR[r.type]).style('stroke-width', 2);
+  // A tick and a label where each month's first session falls.
+  const firsts = rows.filter((r, i) => i === 0 || r.month !== rows[i - 1].month);
+  const edge = (r) => x(r.id) - (x.step() - x.bandwidth()) / 2;
+  svg.append('g').selectAll('line').data(firsts.slice(1)).join('line').attr('x1', edge).attr('x2', edge).attr('y1', mt).attr('y2', H - mb + 5).style('stroke', 'var(--cds-chart-grid)');
+  svg.append('g').selectAll('text').data(firsts.filter((r, i) => i === firsts.length - 1 || edge(firsts[i + 1]) - edge(r) >= textWidth(svg, d3.utcFormat('%b')(utc(r.date))) + 10)).join('text').attr('x', (r) => edge(r) + 4).attr('y', H - mb + 16).text((r) => d3.utcFormat('%b')(utc(r.date)));
+  svg.append('text').attr('x', (ml + W - mr) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text(W < 420 ? 'Steps per minute. Bars start at 100.' : 'Steps per minute, one bar per session. Bars start at 100, not zero.');
+  const barTop = (r) => Math.min(y(BASE) - 1, y(r.cadence_run));
+  const bw = x.bandwidth(), sw = Math.min(1.5, bw / 3);
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', (r) => x(r.id) + (split(r) ? 0 : sw / 2)).attr('width', (r) => (split(r) ? bw : Math.max(0.5, bw - sw)))
+    .attr('y', (r) => barTop(r) + (split(r) ? 0 : sw / 2)).attr('height', (r) => Math.max(1, y(BASE) - barTop(r) - (split(r) ? 0 : sw / 2)))
+    .attr('rx', (r) => (split(r) ? Math.min(2, bw / 3) : 0))
+    .style('fill', (r) => (split(r) ? TYPE_COLOR[r.type] : 'none')).style('stroke', (r) => (split(r) ? 'none' : TYPE_COLOR[r.type])).style('stroke-width', sw);
+  // The latest session carries its figure, lifted clear of any taller bar beside it.
   const last = rows[rows.length - 1], lab = last.cadence_run + ' spm';
-  const lw = textWidth(svg, lab, 'rd-bub');
-  svg.append('text').attr('class', 'rd-bub').attr('x', Math.min(W - 2 - lw / 2, x(t(last)))).attr('y', y(last.cadence_run) - 11).attr('text-anchor', 'middle').text(lab);
+  const lw = textWidth(svg, lab, 'rd-bub'), cx = Math.max(ml + lw / 2, Math.min(W - 2 - lw / 2, x(last.id) + bw / 2));
+  const under = rows.filter((r) => x(r.id) + bw > cx - lw / 2 - 2 && x(r.id) < cx + lw / 2 + 2);
+  svg.append('text').attr('class', 'rd-bub').attr('x', cx).attr('y', d3.min(under, barTop) - 7).attr('text-anchor', 'middle').text(lab);
   const tip = makeTip(el);
   const scale = () => (svg.node().clientWidth || W) / W;
-  svg.append('g').selectAll('circle').data(rows).join('circle')
-    .attr('cx', (r) => x(t(r))).attr('cy', (r) => y(r.cadence_run)).attr('r', 11).style('fill', 'transparent').style('touch-action', 'pan-y')
+  svg.append('g').selectAll('rect').data(rows).join('rect')
+    .attr('x', edge).attr('width', x.step()).attr('y', mt).attr('height', H - mt - mb)
+    .style('fill', 'transparent').style('touch-action', 'pan-y')
     .on('pointerenter pointerdown', (ev, r) => {
       const lines = [{color: TYPE_COLOR[r.type], text: r.cadence_run + ' spm, ' + (split(r) ? 'running only' : 'watch average')}];
       if (split(r) && r.cadence_spm != null) lines.push({text: 'Watch average with walks: ' + r.cadence_spm + ' spm'});
       lines.push({text: distOf(r).toFixed(2) + U() + ' at ' + paceOf(r) + perUnit()});
-      tip.show(fullLabel(r.date) + r.tag + ', ' + r.type, lines, x(t(r)) * scale(), svgTop(svg) + y(r.cadence_run) * scale() + 10);
+      tip.show(fullLabel(r.date) + r.tag + ', ' + r.type, lines, (x(r.id) + bw / 2) * scale(), svgTop(svg) + 4);
     })
     .on('pointerleave', () => tip.hide());
   zoomable(el, svg, W, H);
@@ -887,7 +895,7 @@ dash.draw('kcal', (el) => {
   const firsts = all.filter((r, i) => i === 0 || r.month !== all[i - 1].month);
   const edge = (r) => x(r.id) - (x.step() - x.bandwidth()) / 2;
   svg.append('g').selectAll('line').data(firsts.slice(1)).join('line').attr('x1', edge).attr('x2', edge).attr('y1', mt).attr('y2', H - mb + 5).style('stroke', 'var(--cds-chart-grid)');
-  svg.append('g').selectAll('text').data(firsts).join('text').attr('x', (r) => edge(r) + 4).attr('y', H - mb + 16).text((r) => d3.utcFormat('%b')(utc(r.date)));
+  svg.append('g').selectAll('text').data(firsts.filter((r, i) => i === firsts.length - 1 || edge(firsts[i + 1]) - edge(r) >= textWidth(svg, d3.utcFormat('%b')(utc(r.date))) + 10)).join('text').attr('x', (r) => edge(r) + 4).attr('y', H - mb + 16).text((r) => d3.utcFormat('%b')(utc(r.date)));
   svg.append('text').attr('x', (ml + W - mr) / 2).attr('y', H - 4).attr('text-anchor', 'middle').text('Active calories (kcal), one bar per session');
   const bars = svg.append('g');
   all.forEach((r) => {
